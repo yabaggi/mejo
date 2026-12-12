@@ -35,8 +35,10 @@ h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.25;font-weight:700}
 .gal figcaption{padding:8px 12px;font-size:.9rem;color:var(--muted)}
 .ph{aspect-ratio:4/3;border:2px dashed #aab2bf;border-radius:4px;display:grid;place-items:center;text-align:center;padding:12px;color:var(--muted);font-size:.9rem}
 #vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:18px 0}
-#links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
-#links a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 18px;text-decoration:none;font-weight:500}
+#links{list-style:none;padding:0;display:grid;gap:8px;margin:0 0 18px}
+#links a{display:block;background:#fff;border:1px solid var(--line);border-inline-start:4px solid var(--red);padding:12px 16px;border-radius:4px;text-decoration:none;color:var(--ink)}
+#links a b{color:var(--red)}
+#links a:hover,#links a:focus-visible{text-decoration:underline}
 #vids video{width:100%;border-radius:4px;background:#000}
 .titlebar{background:var(--ink);border-bottom:3px solid var(--gold)}
 .site{font-size:clamp(1.35rem,5.5vw,2rem);font-weight:700;color:#fff;text-align:center;padding:14px 0 12px;line-height:1.3}
@@ -132,12 +134,18 @@ footer{padding:28px 0;color:var(--muted);font-size:.9rem;border-top:1px solid va
   </div>
 </section>
 
+<section id="videos">
+  <div class="wrap">
+    <h2 data-i="vidT"></h2>
+    <div id="vids"></div>
+    <ul id="links"></ul>
+  </div>
+</section>
+
 <section id="video">
   <div class="wrap">
     <h2 data-i="seeT"></h2>
     <p data-i="seeP" style="max-width:40em"></p>
-    <div id="vids"></div>
-    <div id="links"></div>
     <a class="btn" id="waVideo" href="#" target="_blank" rel="noopener" data-i="vidBtn"></a>
     <p class="note" data-i="seeN" style="margin-top:12px"></p>
   </div>
@@ -195,8 +203,8 @@ ar:{
  foot:"للتواصل:", chat:"واتساب", wc:"وي شات", ph:"هاتف الصين",
  msg:(n,f,q,d)=>`مرحبًا، أنا ${n||""}. أرغب في الاستفسار عن: ${f}. الكمية: ${q||"-"}. بلد الوجهة: ${d||"-"}.`,
  gen:"مرحبًا، أرغب في الاستفسار عن توريد الأقمشة من الصين.", other:"English", fabLink:"توريد الأقمشة", stuLink:"الدراسة في الصين", bizLink:"الأعمال في الصين",
- nav0:"الرئيسية", navS:"الخدمات", nav1:"الصور", nav2:"مكالمة فيديو", nav3:"أرسل طلبك",
- galT:"صور من السوق والطلبات", galEmpty:"سيتم إضافة الصور قريبًا",
+ nav0:"الرئيسية", navS:"الخدمات", nav1:"الصور والفيديو", nav2:"مكالمة فيديو", nav3:"أرسل طلبك",
+ galT:"صور من السوق والطلبات", vidT:"فيديوهات", watch:"شاهد الفيديو", galEmpty:"سيتم إضافة الصور قريبًا",
  vidBtn:"احجز مكالمة فيديو مباشرة", vidMsg:"مرحبًا، أرغب في حجز مكالمة فيديو مباشرة لمشاهدة الأقمشة. ما الأوقات المناسبة لك؟"
 },
 en:{
@@ -222,8 +230,8 @@ en:{
  foot:"Contact:", chat:"WhatsApp", wc:"WeChat", ph:"China phone",
  msg:(n,f,q,d)=>`Hello, I'm ${n||""}. I'd like to ask about: ${f}. Quantity: ${q||"-"}. Destination: ${d||"-"}.`,
  gen:"Hello, I'd like to ask about sourcing fabric from China.", other:"العربية", fabLink:"Fabric sourcing", stuLink:"Study in China", bizLink:"Business in China",
- nav0:"Home", navS:"Services", nav1:"Photos", nav2:"Live video", nav3:"Request",
- galT:"Photos from the market and orders", galEmpty:"Photos coming soon",
+ nav0:"Home", navS:"Services", nav1:"Photos & videos", nav2:"Live video", nav3:"Request",
+ galT:"Photos from the market and orders", vidT:"Videos", watch:"Watch the video", galEmpty:"Photos coming soon",
  vidBtn:"Book a live video call", vidMsg:"Hello, I'd like to book a live video call to see the fabrics. What times suit you?"
 }};
 const MEDIA={photos:[...CONFIG.photos],videos:[...CONFIG.videos]};
@@ -288,7 +296,12 @@ function render(){
   document.getElementById("gal").innerHTML=P.length?P.map(x=>`<figure><img src="${x.src}" alt="${x[L]||""}" loading="lazy"><figcaption>${x[L]||""}</figcaption></figure>`).join(""):[1,2,3,4].map(()=>`<div class="ph">${t.galEmpty}</div>`).join("");
   document.getElementById("vids").innerHTML=V.map(v=>`<video controls preload="metadata" playsinline src="${v}"></video>`).join("");
   document.getElementById("waVideo").href=wa(t.vidMsg);
-  document.getElementById("links").innerHTML=CONFIG.videoLinks.map(x=>`<a href="${x.url}" target="_blank" rel="noopener">${x.label}</a>`).join("");
+  const esc=v=>String(v).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+  document.getElementById("links").innerHTML=CONFIG.videoLinks.map(x=>{
+    const ti=x.title&&typeof x.title==="object"?(x.title[L]||x.title.en||x.title.ar):x.title;
+    return `<li><a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.label)}:</b> ${esc(ti||t.watch)}</a></li>`;
+  }).join("");
+  document.getElementById("videos").hidden=!(V.length||CONFIG.videoLinks.length);
   document.getElementById("contacts").innerHTML=
     `<a href="${g}" target="_blank" rel="noopener">${t.chat}</a>`+
     `<a href="#" onclick="return false">${t.wc}: ${CONFIG.wechat}</a>`+
@@ -306,8 +319,8 @@ render();
 const links=[...document.querySelectorAll("#dock a")];
 function mark(id){links.forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+id?"true":"false"))}
 if("IntersectionObserver" in window){
-  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)mark(e.target.id)})},{rootMargin:"-40% 0px -55% 0px"});
-  ["home","services","gallery","video","inquiry"].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)});
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)mark(e.target.id==="videos"?"gallery":e.target.id)})},{rootMargin:"-40% 0px -55% 0px"});
+  ["home","services","gallery","videos","video","inquiry"].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)});
 }
 mark("home");
 loadMedia();
