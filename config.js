@@ -5,7 +5,7 @@ const CONFIG = {
   wechat: "MujahAkAMejo",
   phoneChina: "+8615757576525",
   license: "",              // business licence number, shown on the Business page
-  siteTitle: {ar:"", en:""},   // business name shown in the top title line of every page
+  siteTitle: {ar:"مجاهد من الصين🖐", en:"Mujahid from China🖐"},   // business name shown in the top title line of every page
   // AUTO MODE (GitHub Pages): just upload files into the photos/ and videos/ folders.
   // The page finds them by itself. Leave these empty to auto-detect from the site address.
   githubUser: "", githubRepo: "", photosDir: "photos", videosDir: "videos",
